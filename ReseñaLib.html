@@ -9,7 +9,118 @@
     <link rel="stylesheet" href="css/estilo1.css">
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
+<script>
+    let filtroGeneroActual = 'todos';
+    let filtroResenadorActual = 'todos';
+    let ordenActual = 'recientes';
 
+    function normalizarTexto(texto) {
+        return (texto || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    function actualizarBotonesActivos(tipo, botonClickeado) {
+        const grupos = document.querySelectorAll('.panel-filtros .grupo-filtro');
+        let grupoObjetivo = null;
+
+        if (tipo === 'genero') grupoObjetivo = grupos[0];
+        if (tipo === 'resenador') grupoObjetivo = grupos[1];
+        if (tipo === 'orden') grupoObjetivo = grupos[2];
+
+        if (!grupoObjetivo) return;
+        grupoObjetivo.querySelectorAll('.filtro-btn').forEach(btn => {
+            btn.classList.remove('activo');
+        });
+        if (botonClickeado) {
+            botonClickeado.classList.add('activo');
+        }
+    }
+
+    function filtrarLibros(tipo, valor, boton) {
+        if (tipo === 'genero') {
+            filtroGeneroActual = valor;
+        } else if (tipo === 'resenador') {
+            filtroResenadorActual = valor;
+        }
+        actualizarBotonesActivos(tipo, boton);
+        aplicarFiltrosYOrden();
+    }
+
+    function ordenarLibros(criterio, boton) {
+        ordenActual = criterio;
+        actualizarBotonesActivos('orden', boton);
+        aplicarFiltrosYOrden();
+    }
+
+    function aplicarFiltrosYOrden() {
+        const galeria = document.getElementById('galeria-libros');
+        const tarjetas = Array.from(galeria.querySelectorAll('.libro-card'));
+        const sinResultados = document.getElementById('sin-resultados');
+
+        const genBuscado = normalizarTexto(filtroGeneroActual);
+        const resBuscado = normalizarTexto(filtroResenadorActual);
+
+        // Ordenar por fecha de publicación
+        tarjetas.sort((a, b) => {
+            const fechaA = a.dataset.publicacion || '';
+            const fechaB = b.dataset.publicacion || '';
+            return ordenActual === 'recientes'
+                ? fechaB.localeCompare(fechaA)
+                : fechaA.localeCompare(fechaB);
+        });
+
+        let visibles = 0;
+
+        tarjetas.forEach(card => {
+            galeria.appendChild(card); // Reordena en el DOM
+
+            const genCard = normalizarTexto(card.dataset.genero);
+            const resCard = normalizarTexto(card.dataset.resenador);
+
+            const coincideGenero = (genBuscado === 'todos') || (genCard === genBuscado);
+            const coincideResenador = (resBuscado === 'todos') || (resCard === resBuscado);
+
+            if (coincideGenero && coincideResenador) {
+                card.classList.remove('oculto');
+                card.style.display = '';
+                visibles++;
+            } else {
+                card.classList.add('oculto');
+                card.style.display = 'none';
+            }
+        });
+
+        sinResultados.classList.toggle('oculto', visibles > 0);
+    }
+
+    function limpiarFiltros() {
+        filtroGeneroActual = 'todos';
+        filtroResenadorActual = 'todos';
+        ordenActual = 'recientes';
+
+        const grupos = document.querySelectorAll('.panel-filtros .grupo-filtro');
+        if (grupos[0]) {
+            const btns = grupos[0].querySelectorAll('.filtro-btn');
+            actualizarBotonesActivos('genero', btns[0]);
+        }
+        if (grupos[1]) {
+            const btns = grupos[1].querySelectorAll('.filtro-btn');
+            actualizarBotonesActivos('resenador', btns[0]);
+        }
+        if (grupos[2]) {
+            const btns = grupos[2].querySelectorAll('.filtro-btn');
+            actualizarBotonesActivos('orden', btns[0]);
+        }
+
+        aplicarFiltrosYOrden();
+    }
+
+    document.addEventListener('DOMContentLoaded', aplicarFiltrosYOrden);
+</script>
+    
 <body>
 
 <div class="contenedor">
