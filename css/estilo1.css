@@ -235,7 +235,7 @@ header .texto-header {
 
 .imagen-port {
     width: 100%;
-    height: auto;
+    height: 280px; 
     overflow: hidden;
     border-radius: 6px;
     margin-bottom: 12px;
@@ -243,9 +243,10 @@ header .texto-header {
 
 .imagen-port > img {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
-    object-fit: contain;
+    object-fit: cover; /* Llena todo el recuadro sin deformarse ni dejar huecos */
+    object-position: center; /* Centra el encuadre de la imagen */
 }
 
 .titulo-libro-portada {
