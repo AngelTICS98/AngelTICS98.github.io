@@ -235,18 +235,19 @@ header .texto-header {
 
 .imagen-port {
     width: 100%;
-    height: 280px; 
+    height: 280px; /* Mismo alto para todas */
     overflow: hidden;
     border-radius: 6px;
     margin-bottom: 12px;
+    background-color: #f3ece4; /* Suave por si tarda en cargar */
 }
 
 .imagen-port > img {
     width: 100%;
     height: 100%;
     display: block;
-    object-fit: cover; /* Llena todo el recuadro sin deformarse ni dejar huecos */
-    object-position: center; /* Centra el encuadre de la imagen */
+    object-fit: cover;          /* Llena todo el recuadro sin deformar */
+    object-position: center top; /* Enfoca mejor la parte superior (rostros/títulos) */
 }
 
 .titulo-libro-portada {
